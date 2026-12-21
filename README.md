@@ -9,7 +9,7 @@
 ![Distros](https://img.shields.io/badge/Ubuntu%20%7C%20Debian%20%7C%20Fedora%20%7C%20RHEL-orange?style=for-the-badge&logo=linux&logoColor=white)
 ![Updated](https://img.shields.io/badge/updated-Dec%202026-lightgrey?style=for-the-badge)
 
-**Revision notes for the YouTube course by [Abhishek Veeramalla](https://www.youtube.com/@AbhishekVeeramalla)** (`iam-veeramalla` on GitHub) — modernised and extended.
+**Created and maintained by [Lokesh Naidu Rayani](https://github.com/lokki19)**
 
 </div>
 
@@ -50,8 +50,8 @@ Read the [Cheat Sheet](13-cheatsheet/), then do the 🧪 **Quick Quiz** at the b
 
 <div align="center">
 
-[![Open Interactive Site](https://img.shields.io/badge/▶_Play_in_Browser-Terminal_%2B_Quiz-2ea44f?style=for-the-badge)](https://YOUR-USERNAME.github.io/ultimate-linux-guide/)
-[![Open in GitHub Codespaces](https://img.shields.io/badge/Open_in-Codespaces_(real_Linux)-181717?style=for-the-badge&logo=github)](https://codespaces.new/YOUR-USERNAME/ultimate-linux-guide)
+[![Open Interactive Site](https://img.shields.io/badge/▶_Play_in_Browser-Terminal_%2B_Quiz-2ea44f?style=for-the-badge)](https://lokki19.github.io/Linux-Guide/)
+[![Open in GitHub Codespaces](https://img.shields.io/badge/Open_in-Codespaces_(real_Linux)-181717?style=for-the-badge&logo=github)](https://codespaces.new/lokki19/Linux-Guide)
 [![Play with Docker](https://img.shields.io/badge/Run_with-Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)](#-start-in-60-seconds-no-install-risk)
 
 </div>
@@ -62,8 +62,6 @@ Read the [Cheat Sheet](13-cheatsheet/), then do the 🧪 **Quick Quiz** at the b
 | ☁️ **Codespaces** | A **real** Ubuntu terminal in your browser, pre-loaded with the [labs](lab/) + auto-checker (`bash lab/check.sh`) | 1 click |
 | 🐳 **Docker / WSL2** | Same labs on your own machine (`bash lab/setup.sh`) | 2 min |
 | 📖 **Read the modules** | Notes, GIF demos, and 🧪 click-to-reveal quizzes | none |
-
-> Replace `YOUR-USERNAME` in the links above with your GitHub username after you push (repo name `ultimate-linux-guide`).
 
 ---
 
@@ -158,6 +156,6 @@ flowchart TD
 
 <div align="center">
 
-**Made with ❤️ for Linux learners · Happy hacking! 🐧**
+**Made with ❤️ by [Lokesh Naidu Rayani](https://github.com/lokki19) for Linux learners · Happy hacking! 🐧**
 
 </div>

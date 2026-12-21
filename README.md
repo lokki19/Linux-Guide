@@ -2,9 +2,9 @@
 
 <img src="assets/hero.svg" alt="Ultimate Linux Guide" width="100%"/>
 
-[![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=36BCF7&center=true&vCenter=true&width=700&lines=Learn+Linux+by+doing%2C+not+just+reading;12+hands-on+modules+%7C+copy-paste+commands;Updated+for+modern+Linux+(systemd%2C+ip%2C+ss%2C+nftables);Runs+in+a+Docker+container+%E2%80%94+zero+risk)](https://git.io/typing-svg)
+[![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1000&color=36BCF7&center=true&vCenter=true&width=700&lines=Learn+Linux+by+doing%2C+not+just+reading;14+hands-on+modules+%7C+copy-paste+commands;Updated+for+modern+Linux+(systemd%2C+ip%2C+ss%2C+nftables);Runs+in+a+Docker+container+%E2%80%94+zero+risk)](https://git.io/typing-svg)
 
-![Modules](https://img.shields.io/badge/modules-12-blue?style=for-the-badge)
+![Modules](https://img.shields.io/badge/modules-14-blue?style=for-the-badge)
 ![Level](https://img.shields.io/badge/level-beginner→DevOps-success?style=for-the-badge)
 ![Distros](https://img.shields.io/badge/Ubuntu%20%7C%20Debian%20%7C%20Fedora%20%7C%20RHEL-orange?style=for-the-badge&logo=linux&logoColor=white)
 ![Updated](https://img.shields.io/badge/updated-Dec%202026-lightgrey?style=for-the-badge)
@@ -58,7 +58,7 @@ Read the [Cheat Sheet](13-cheatsheet/), then do the 🧪 **Quick Quiz** at the b
 
 | Mode | What you get | Setup |
 |------|--------------|:-----:|
-| 🌐 **[Interactive site](docs/index.html)** | Simulated terminal with **7 missions**, 10-question **quiz**, searchable **cheat sheet**, saved **progress** | none |
+| 🌐 **[Interactive site](docs/index.html)** | Simulated terminal with **11 missions** (incl. 🔎 detective levels + ranks up to 👑 root), 10-question **quiz**, searchable **cheat sheet**, saved **progress** | none |
 | ☁️ **Codespaces** | A **real** Ubuntu terminal in your browser, pre-loaded with the [labs](lab/) + auto-checker (`bash lab/check.sh`) | 1 click |
 | 🐳 **Docker / WSL2** | Same labs on your own machine (`bash lab/setup.sh`) | 2 min |
 | 📖 **Read the modules** | Notes, GIF demos, and 🧪 click-to-reveal quizzes | none |
@@ -82,6 +82,7 @@ Read the [Cheat Sheet](13-cheatsheet/), then do the 🧪 **Quick Quiz** at the b
 | 11 | [🛡️ SSH & Security](11-ssh-and-security/) | keys, `sshd` hardening, `ufw`/`firewalld`, updates | 🆕 |
 | 12 | [📜 Shell Scripting](12-shell-scripting/) | variables, loops, `grep`/`awk`/`sed`, cron & timers | 🆕 |
 | 13 | [📋 Cheat Sheet](13-cheatsheet/) | one-page command reference | 🆕 |
+| 14 | [🚨 Troubleshooting](14-troubleshooting/) | method, symptom→command table, 6 break/fix scenarios | 🆕 |
 | 🧪 | [Real Linux Labs](lab/) | 8 auto-checked missions on a real machine | 🆕 |
 | 🎮 | [Interactive site](docs/index.html) | terminal sim, quiz, progress tracker | 🆕 |
 
@@ -148,7 +149,7 @@ flowchart TD
 
 ## 🧪 How to Use This Repo
 
-- 🎯 Finish all **7 browser missions** and **8 real-Linux lab missions**.
+- 🎯 Finish all **11 browser missions** and **8 real-Linux lab missions**.
 - ▶️ **Run every command** in your sandbox — typing beats reading.
 - 📂 Each module has an **Index**, **Examples**, and a collapsible **🧪 Try it** challenge with hidden answers.
 - ⚠️ Commands marked **⚠️** are destructive — use a container/VM.

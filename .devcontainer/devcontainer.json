@@ -1,0 +1,13 @@
+{
+  "name": "Ultimate Linux Guide Lab",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "postCreateCommand": "bash lab/setup.sh",
+  "postStartCommand": "echo '🐧 Welcome! Run: bash lab/check.sh   (type  cat lab/README.md  for the missions)'",
+  "customizations": {
+    "vscode": {
+      "extensions": ["yzhang.markdown-all-in-one", "bierner.markdown-mermaid", "timonwong.shellcheck"],
+      "settings": { "terminal.integrated.defaultProfile.linux": "bash" }
+    }
+  },
+  "remoteUser": "vscode"
+}

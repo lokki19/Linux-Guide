@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="260" viewBox="0 0 900 260" role="img" aria-label="Ultimate Linux Guide">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f2027"/><stop offset="0.5" stop-color="#203a43"/><stop offset="1" stop-color="#2c5364"/></linearGradient></defs>
+<style>
+text{font-family:'Cascadia Code',Consolas,'DejaVu Sans Mono',monospace}
+.t{font-size:44px;font-weight:700;fill:#fff}
+.s{font-size:18px;fill:#9be7ff}
+.cmd{font-size:20px;fill:#7ee787}
+@keyframes type{0%{clip-path:inset(0 100% 0 0)}45%,90%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 100% 0 0)}}
+.ty{animation:type 6s steps(34) infinite}
+@keyframes blink{50%{opacity:0}}.cur{animation:blink 1s step-end infinite;fill:#7ee787}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.pg{animation:float 3s ease-in-out infinite}
+</style>
+<rect width="900" height="260" rx="18" fill="url(#g)"/>
+<g class="pg"><text x="48" y="92" class="t">🐧 Ultimate Linux Guide</text></g>
+<text x="52" y="130" class="s">From zero to confident sysadmin — hands-on, modern, interactive</text>
+<rect x="48" y="158" width="560" height="50" rx="10" fill="#0d1117" opacity=".85"/>
+<text x="64" y="190" class="cmd" ><tspan fill="#58a6ff">$ </tspan></text>
+<text x="92" y="190" class="cmd ty">sudo apt install linux-skills</text>
+</svg>

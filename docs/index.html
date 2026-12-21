@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ultimate Linux Guide — Interactive</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--fg:#c9d1d9;--mut:#8b949e;--green:#7ee787;--blue:#58a6ff;--red:#ff7b72;--yel:#e3b341;--pur:#d2a8ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,Segoe UI,sans-serif}
+code,.mono{font-family:'Cascadia Code',Consolas,'DejaVu Sans Mono',monospace}
+header{padding:28px 20px 10px;text-align:center;background:linear-gradient(135deg,#0f2027,#2c5364)}
+header h1{margin:0;font-size:32px}header p{margin:6px 0 0;color:#9be7ff}
+nav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:12px;position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+nav button{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:14px}
+nav button.on,nav button:hover{border-color:var(--blue);color:#fff}
+main{max-width:1000px;margin:18px auto;padding:0 16px}
+section{display:none}section.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+#term{background:#010409;border:1px solid var(--line);border-radius:12px;height:400px;overflow:auto;padding:12px;font-size:14px;cursor:text}
+#term .l{white-space:pre-wrap;word-break:break-word}
+.pr{color:var(--blue)}.cm{color:var(--green)}.er{color:var(--red)}.di{color:var(--blue);font-weight:700}.ex{color:var(--green)}
+#row{display:flex;gap:6px;align-items:center}#inp{flex:1;background:transparent;border:0;outline:0;color:var(--green);font:inherit}
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.m{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}.m:last-child{border:0}
+.m .ck{font-size:20px}.m.done .t{text-decoration:line-through;color:var(--mut)}
+.hint{color:var(--mut);font-size:13px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green);width:0;transition:.4s}
+.opt{display:block;width:100%;text-align:left;background:#0d1117;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:6px 0;cursor:pointer;font-size:15px}
+.opt:hover{border-color:var(--blue)}.opt.ok{border-color:var(--green);background:#12261a}.opt.bad{border-color:var(--red);background:#2a1214}
+.btn{background:#238636;color:#fff;border:0;padding:9px 16px;border-radius:8px;cursor:pointer;font-size:14px}.btn.s{background:var(--panel);border:1px solid var(--line);color:var(--fg)}
+input[type=search]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#010409;color:var(--fg);font-size:16px}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tag{font-size:12px;color:var(--pur)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.chips span{cursor:pointer;background:#0d1117;border:1px solid var(--line);padding:3px 9px;border-radius:99px;font-size:13px;color:var(--yel)}
+footer{text-align:center;color:var(--mut);padding:30px}
+a{color:var(--blue)}
+</style>
+</head>
+<body>
+<header><h1>🐧 Ultimate Linux Guide</h1><p>Practice in your browser — no install, nothing can break</p></header>
+<nav id="nav">
+ <button data-t="play" class="on">💻 Terminal + Missions</button>
+ <button data-t="quiz">🧠 Quiz</button>
+ <button data-t="cheat">📋 Cheat Sheet</button>
+ <button data-t="prog">📈 Progress</button>
+</nav>
+<main>
+
+<section id="play" class="on">
+ <div class="grid">
+  <div>
+   <div id="term" onclick="inp.focus()"><div id="out"></div><div id="row"><span class="pr mono" id="ps1"></span><input id="inp" class="mono" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus></div></div>
+   <p class="hint">Type <b>help</b> for commands. ↑/↓ = history · Tab = autocomplete · supports <code>|</code> pipes (grep, wc, sort, head, tail, uniq) and <code>&gt;</code> / <code>&gt;&gt;</code> redirects. It is a simulation, so real behavior may differ slightly.</p>
+   <div class="chips" id="chips"></div>
+  </div>
+  <div class="card">
+   <b>🎯 Missions</b> <span class="hint" id="mcount"></span>
+   <div class="bar" style="margin:8px 0"><i id="mbar"></i></div>
+   <div id="missions"></div>
+   <button class="btn s" onclick="resetAll()">↺ Reset lab</button>
+  </div>
+ </div>
+</section>
+
+<section id="quiz"><div class="card" id="qbox"></div></section>
+
+<section id="cheat">
+ <input type="search" id="q" placeholder="Search commands… e.g. 'port', 'disk', 'permission'">
+ <div class="card" style="margin-top:12px"><table id="ct"></table></div>
+</section>
+
+<section id="prog"><div class="card" id="pbox"></div></section>
+</main>
+<footer>Part of the Ultimate Linux Guide · progress is saved in your browser</footer>
+
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const store={get:(k,d)=>{try{const v=JSON.parse(localStorage.getItem('ulg-'+k));return v===null?d:v}catch{return d}},set:(k,v)=>{try{localStorage.setItem('ulg-'+k,JSON.stringify(v))}catch{}}};
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#nav button,section').forEach(e=>e.classList.remove('on'));
+  b.classList.add('on');$(b.dataset.t).classList.add('on');
+  if(b.dataset.t==='prog')renderProg(); if(b.dataset.t==='play')inp.focus();
+});
+
+/* ---------- virtual filesystem ---------- */
+const D=(c={},m=0o755)=>({t:'d',c,m}),Fl=(s='',m=0o644)=>({t:'f',s,m});
+function freshState(){
+ return{cwd:'/home/learner',user:'learner',
+  procs:[{pid:1,user:'root',cmd:'/sbin/init'},{pid:612,user:'root',cmd:'/usr/sbin/sshd'},{pid:980,user:'learner',cmd:'-bash'},{pid:4242,user:'learner',cmd:'runaway-job --loop'}],
+  svc:{nginx:false},
+  fs:D({home:D({learner:D({'deploy.sh':Fl('#!/bin/bash\necho deploying\n',0o644),'todo.txt':Fl('buy milk\nlearn linux\nfix server\nlearn vim\n'),'app.log':Fl('INFO start\nERROR disk full\nINFO retry\nERROR timeout\nWARN slow\n')})}),
+   etc:D({'os-release':Fl('NAME="Ubuntu"\nVERSION="24.04 LTS"\n'),hostname:Fl('linux-lab\n'),passwd:Fl('root:x:0:0:root:/root:/bin/bash\nlearner:x:1000:1000::/home/learner:/bin/bash\n')}),
+   var:D({log:D({syslog:Fl('Dec 21 kernel: boot ok\n')})}),tmp:D({},0o1777),usr:D({bin:D()}),root:D({},0o700)})};
+}
+let S=store.get('state',null)||freshState();
+const save=()=>store.set('state',S);
+const norm=p=>{const parts=(p.startsWith('/')?p:S.cwd+'/'+p).split('/'),o=[];for(const x of parts){if(!x||x==='.')continue;x==='..'?o.pop():o.push(x)}return o};
+const exp=p=>p==='~'?'/home/learner':p.startsWith('~/')?'/home/learner'+p.slice(1):p;
+const getN=p=>{let n=S.fs;for(const x of norm(exp(p))){if(n.t!=='d'||!n.c[x])return null;n=n.c[x]}return n};
+const split=p=>{const a=norm(exp(p)),name=a.pop();let n=S.fs;for(const x of a){if(!n.c||!n.c[x])return[null,name];n=n.c[x]}return[n,name]};
+const modeStr=n=>{const m=n.m;let s=n.t==='d'?'d':'-';for(let i=2;i>=0;i--){const b=(m>>(i*3))&7;s+=(b&4?'r':'-')+(b&2?'w':'-')+(b&1?'x':'-')}return s};
+const pathStr=()=>{const h='/home/learner';return S.cwd===h?'~':S.cwd.startsWith(h+'/')?'~'+S.cwd.slice(h.length):S.cwd};
+
+/* ---------- commands ---------- */
+const C={};
+const HELP=`Available commands:
+  ls [-l -a]  cd  pwd  cat  mkdir [-p]  touch  rm [-r]  cp  mv  echo  chmod
+  head  tail  grep  wc  sort  uniq      whoami  id  hostname  uname  date
+  ps  kill <PID>      systemctl status|start|stop nginx
+  ip a   ss -tulpn   df -h   free -h   uptime
+  history  clear  explain <cmd>  reset`;
+C.help=()=>HELP;
+C.pwd=()=>S.cwd;
+C.whoami=()=>S.user;C.id=()=>'uid=1000(learner) gid=1000(learner) groups=1000(learner),27(sudo)';
+C.hostname=()=>'linux-lab';C.date=()=>new Date().toString();
+C.uname=a=>a.includes('-r')?'6.8.0-generic':a.includes('-a')?'Linux linux-lab 6.8.0-generic x86_64 GNU/Linux':'Linux';
+C.uptime=()=>' 10:00:01 up 3 days, 2:14, 1 user, load average: 0.12, 0.08, 0.05';
+C.free=()=>'               total   used   free  available\nMem:           3.8Gi  1.1Gi  1.9Gi      2.5Gi\nSwap:          2.0Gi    0B   2.0Gi';
+C.df=()=>'Filesystem  Size  Used Avail Use% Mounted on\n/dev/sda1    96G   31G   61G  34% /\ntmpfs       1.9G     0  1.9G   0% /dev/shm';
+C.ip=()=>'1: lo    UNKNOWN 127.0.0.1/8\n2: eth0  UP      192.168.1.50/24';
+C.ss=()=>'Netid State  Local Address:Port  Process\ntcp   LISTEN 0.0.0.0:22          sshd'+(S.svc.nginx?'\ntcp   LISTEN 0.0.0.0:80          nginx':'');
+C.ps=()=>'  PID USER     CMD\n'+S.procs.map(p=>String(p.pid).padStart(5)+' '+p.user.padEnd(8)+' '+p.cmd).join('\n');
+C.kill=a=>{const pid=+a.filter(x=>!x.startsWith('-'))[0];const i=S.procs.findIndex(p=>p.pid===pid);if(i<0)return'kill: ('+pid+') - No such process';if(S.procs[i].user==='root')return'kill: ('+pid+') - Operation not permitted';S.procs.splice(i,1);return''};
+C.systemctl=a=>{const[act,svc]=a;if(svc!=='nginx')return'Unit '+(svc||'')+' could not be found.';
+ if(act==='status')return S.svc.nginx?'● nginx.service - A high performance web server\n   Active: active (running)':'○ nginx.service - A high performance web server\n   Active: inactive (dead)';
+ if(act==='start'||act==='restart'){S.svc.nginx=true;return''}if(act==='stop'){S.svc.nginx=false;return''}return'Usage: systemctl status|start|stop nginx'};
+const lsName=(k,c)=>c.t==='d'?'\u0001'+k+'\u0002':(c.m&0o111?'\u0003'+k+'\u0002':k);
+C.ls=a=>{const fl=a.filter(x=>x[0]==='-').join(''),args=a.filter(x=>x[0]!=='-');const p=args[0]||'.';const n=getN(p);if(!n)return'ls: cannot access \''+p+'\': No such file or directory';
+ if(n.t==='f')return p;let names=Object.keys(n.c).sort();if(!fl.includes('a'))names=names.filter(x=>x[0]!=='.');
+ if(fl.includes('l'))return'total '+names.length+'\n'+names.map(k=>{const c=n.c[k];return modeStr(c)+' 1 learner learner '+String(c.t==='f'?c.s.length:4096).padStart(5)+' Dec 21 10:00 '+lsName(k,c)}).join('\n');
+ return names.map(k=>lsName(k,n.c[k])).join('  ')};
+C.cd=a=>{const p=a[0]||'~';const n=getN(p);if(!n)return'bash: cd: '+p+': No such file or directory';if(n.t!=='d')return'bash: cd: '+p+': Not a directory';S.cwd='/'+norm(exp(p)).join('/');return''};
+C.cat=(a,inp)=>{if(!a.length)return inp||'';return a.map(p=>{const n=getN(p);return!n?'cat: '+p+': No such file or directory':n.t==='d'?'cat: '+p+': Is a directory':n.s.replace(/\n$/,'')}).join('\n')};
+C.mkdir=a=>{const pf=a.includes('-p');for(const p of a.filter(x=>x[0]!=='-')){if(pf){let n=S.fs;for(const x of norm(exp(p))){if(!n.c[x])n.c[x]=D();n=n.c[x]}}else{const[par,nm]=split(p);if(!par)return'mkdir: cannot create directory \''+p+'\': No such file or directory';if(par.c[nm])return'mkdir: cannot create directory \''+p+'\': File exists';par.c[nm]=D()}}return''};
+C.touch=a=>{for(const p of a){const[par,nm]=split(p);if(!par)return'touch: cannot touch \''+p+'\': No such file or directory';if(!par.c[nm])par.c[nm]=Fl()}return''};
+C.rm=a=>{const r=a.some(x=>/^-.*r/.test(x));for(const p of a.filter(x=>x[0]!=='-')){const[par,nm]=split(p);if(!par||!par.c[nm])return'rm: cannot remove \''+p+'\': No such file or directory';if(par.c[nm].t==='d'&&!r)return'rm: cannot remove \''+p+'\': Is a directory (use -r)';delete par.c[nm]}return''};
+C.cp=a=>{const r=a.filter(x=>x[0]!=='-');const s=getN(r[0]||'');if(!s)return'cp: cannot stat \''+r[0]+'\'';if(s.t==='d'&&!a.some(x=>/^-.*r/.test(x)))return'cp: -r not specified; omitting directory \''+r[0]+'\'';let[par,nm]=split(r[1]||'');const dst=getN(r[1]||'');if(dst&&dst.t==='d'){par=dst;nm=norm(exp(r[0])).pop()}if(!par)return'cp: cannot create \''+r[1]+'\'';par.c[nm]=JSON.parse(JSON.stringify(s));return''};
+C.mv=a=>{const s=getN(a[0]||'');if(!s)return'mv: cannot stat \''+a[0]+'\': No such file or directory';let[par,nm]=split(a[1]||'');const dst=getN(a[1]||'');if(dst&&dst.t==='d'){par=dst;nm=norm(exp(a[0])).pop()}if(!par)return'mv: cannot move to \''+a[1]+'\'';const[sp,sn]=split(a[0]);delete sp.c[sn];par.c[nm]=s;return''};
+C.chmod=a=>{const m=a[0],n=getN(a[1]||'');if(!n)return'chmod: cannot access \''+(a[1]||'')+'\': No such file or directory';
+ if(/^[0-7]{3,4}$/.test(m)){n.m=parseInt(m,8);return''}
+ const mt=m.match(/^([ugoa]*)([+\-=])([rwx]+)$/);if(!mt)return'chmod: invalid mode: \''+m+'\'';
+ const who=mt[1]||'a',bits=[...mt[3]].reduce((v,c)=>v|{r:4,w:2,x:1}[c],0);
+ for(const w of who==='a'?'ugo':who){const sh={u:6,g:3,o:0}[w];if(mt[2]==='+')n.m|=bits<<sh;else if(mt[2]==='-')n.m&=~(bits<<sh);else n.m=(n.m&~(7<<sh))|(bits<<sh)}return''};
+C.echo=a=>a.join(' ');
+C.history=()=>hist.map((h,i)=>String(i+1).padStart(4)+'  '+h).join('\n');
+C.clear=()=>{out.innerHTML='';return''};
+C.reset=()=>{resetAll();return''};
+const lines=s=>s===''?[]:s.replace(/\n$/,'').split('\n');
+const numArg=(a,d)=>{const i=a.indexOf('-n');return i>=0?+a[i+1]:d};
+const fileArg=(a)=>{const n=a.indexOf('-n');return a.filter((x,i)=>x[0]!=='-'&&!(n>=0&&i===n+1))[0]};
+C.head=(a,i)=>{const f=fileArg(a);return lines(f?C.cat([f]):i).slice(0,numArg(a,10)).join('\n')};
+C.tail=(a,i)=>{const f=fileArg(a);return lines(f?C.cat([f]):i).slice(-numArg(a,10)).join('\n')};
+C.grep=(a,i)=>{const fl=a.filter(x=>x[0]==='-').join(''),r=a.filter(x=>x[0]!=='-');if(!r.length)return'Usage: grep [-iv] pattern [file]';let re;try{re=new RegExp(r[0],fl.includes('i')?'i':'')}catch{return'grep: invalid pattern'}const t=r[1]?C.cat([r[1]]):i;return lines(t).filter(l=>re.test(l)!==fl.includes('v')).join('\n')};
+C.wc=(a,i)=>{const f=a.filter(x=>x[0]!=='-')[0];const t=f?C.cat([f]):i;const n=lines(t).length;return a.includes('-l')?String(n):n+' '+t.split(/\s+/).filter(Boolean).length+' '+t.length};
+C.sort=(a,i)=>{const l=lines(i).sort();if(a.includes('-r'))l.reverse();return l.join('\n')};
+C.uniq=(a,i)=>{const o=[];for(const l of lines(i)){const L=o[o.length-1];L&&L.t===l?L.n++:o.push({t:l,n:1})}return o.map(x=>a.includes('-c')?String(x.n).padStart(4)+' '+x.t:x.t).join('\n')};
+const EXPL={ls:'List directory contents. -l long format, -a include hidden.',chmod:'Change permissions. Octal: r=4 w=2 x=1 -> 755 = rwxr-xr-x. Symbolic: chmod u+x file.',kill:'Send a signal (default SIGTERM) to a process ID. Find the PID with ps.',grep:'Search text with a pattern. -i ignore case, -v invert.',ps:'Show running processes (PID, user, command).',systemctl:'Control systemd services: status | start | stop | enable.',cd:'Change directory. cd ~ home, cd .. up.',rm:'Remove files. -r for directories. There is no recycle bin!'};
+C.explain=a=>EXPL[a[0]]||'Try: explain '+Object.keys(EXPL).join(' | ');
+C.man=C.explain;
+
+/* ---------- shell engine ---------- */
+const out=$('out'),inp=$('inp'),ps1=$('ps1');
+let hist=store.get('hist',[]),hi=hist.length;
+function print(t,cls=''){const d=document.createElement('div');d.className='l mono '+cls;
+ d.innerHTML=esc(t).replace(/\u0001([^\u0002]*)\u0002/g,'<span class="di">$1</span>').replace(/\u0003([^\u0002]*)\u0002/g,'<span class="ex">$1</span>');out.appendChild(d);$('term').scrollTop=1e9}
+function tokenize(s){return(s.match(/"[^"]*"|'[^']*'|\S+/g)||[]).map(x=>x.replace(/^(["'])(.*)\1$/,'$2'))}
+const ERR=/^(bash:|\w+: (cannot|invalid|error|Usage)|Unit )/;
+function run(line){
+ const stages=line.split('|').map(s=>s.trim());let data='';
+ for(let i=0;i<stages.length;i++){
+  let seg=stages[i],redir=null,app=false;
+  const m=seg.match(/^(.*?)\s*(>>|>)\s*(\S+)\s*$/);if(m){seg=m[1];app=m[2]==='>>';redir=m[3]}
+  let t=tokenize(seg);if(t[0]==='sudo')t=t.slice(1);if(!t.length)continue;
+  const[name,...a]=t;
+  if(!Object.prototype.hasOwnProperty.call(C,name)){print('bash: '+name+': command not found','er');return}
+  let r;try{r=C[name](a,data)}catch(e){r=name+': error ('+e.message+')'}
+  r=r||'';
+  if(redir){const[par,nm]=split(redir);if(!par){print('bash: '+redir+': No such file or directory','er');return}
+   const txt=r?r+'\n':'';if(app&&par.c[nm]&&par.c[nm].t==='f')par.c[nm].s+=txt;else par.c[nm]=Fl(txt);data=''}
+  else data=r}
+ if(data)print(data,ERR.test(data)?'er':'');
+}
+function submit(){const v=inp.value;print(ps1.textContent+' '+v,'cm');if(v.trim()){hist.push(v);hist=hist.slice(-100);store.set('hist',hist);run(v);save();checkMissions()}hi=hist.length;inp.value='';updPs()}
+inp.addEventListener('keydown',e=>{
+ if(e.key==='Enter')submit();
+ else if(e.key==='ArrowUp'){if(hi>0)inp.value=hist[--hi];e.preventDefault()}
+ else if(e.key==='ArrowDown'){inp.value=hi<hist.length-1?hist[++hi]:(hi=hist.length,'');e.preventDefault()}
+ else if(e.key==='Tab'){e.preventDefault();const w=inp.value.split(/\s+/),last=w[w.length-1];
+  const cands=w.length===1?Object.keys(C):(()=>{const dir=last.includes('/')?last.slice(0,last.lastIndexOf('/')+1):'';const n=getN(dir||'.');return n&&n.c?Object.keys(n.c).map(k=>dir+k):[]})();
+  const hit=cands.filter(c=>c.startsWith(last));if(hit.length===1){w[w.length-1]=hit[0];inp.value=w.join(' ')}}
+ else if(e.ctrlKey&&e.key==='l'){e.preventDefault();out.innerHTML=''}
+});
+function updPs(){ps1.textContent='learner@linux-lab:'+pathStr()+'$'}
+
+/* ---------- missions ---------- */
+const MIS=[
+ {t:'Create a directory called <code>projects</code> in your home',h:'mkdir projects',ok:()=>{const n=getN('/home/learner/projects');return !!n&&n.t==='d'}},
+ {t:'Inside it, create <code>notes.txt</code> containing some text',h:'echo "hello" > projects/notes.txt',ok:()=>{const n=getN('/home/learner/projects/notes.txt');return !!n&&n.t==='f'&&n.s.trim().length>0}},
+ {t:'Make <code>notes.txt</code> private: permissions <code>600</code>',h:'chmod 600 projects/notes.txt',ok:()=>{const n=getN('/home/learner/projects/notes.txt');return !!n&&n.m===0o600}},
+ {t:'Make <code>deploy.sh</code> executable by its owner',h:'chmod u+x deploy.sh   (or chmod 755 deploy.sh)',ok:()=>{const n=getN('/home/learner/deploy.sh');return !!n&&(n.m&0o100)>0}},
+ {t:'Find the runaway process and stop it',h:'ps  then  kill <PID>',ok:()=>!S.procs.some(p=>p.cmd.startsWith('runaway'))},
+ {t:'Start the nginx service',h:'systemctl start nginx',ok:()=>!!S.svc.nginx},
+ {t:'Count the ERROR lines in <code>app.log</code> and save the number to <code>errors.txt</code>',h:'grep ERROR app.log | wc -l > errors.txt',ok:()=>{const n=getN('/home/learner/errors.txt');return !!n&&n.t==='f'&&n.s.trim()==='2'}},
+];
+let done=store.get('missions',[]);
+function checkMissions(){let ch=false;MIS.forEach((m,i)=>{if(!done.includes(i)&&m.ok()){done.push(i);ch=true;print('🎉 Mission complete: '+m.t.replace(/<[^>]+>/g,''),'cm')}});if(ch)store.set('missions',done);renderM()}
+function renderM(){
+ $('missions').innerHTML=MIS.map((m,i)=>`<div class="m ${done.includes(i)?'done':''}"><span class="ck">${done.includes(i)?'✅':'⬜'}</span><div><div class="t">${m.t}</div><details><summary class="hint">hint</summary><code>${esc(m.h)}</code></details></div></div>`).join('');
+ $('mcount').textContent=done.length+' / '+MIS.length;$('mbar').style.width=(done.length/MIS.length*100)+'%'}
+function resetAll(){S=freshState();done=[];save();store.set('missions',[]);out.innerHTML='';print('Lab reset. Type "help" to begin.');renderM();updPs()}
+$('chips').innerHTML=['help','ls -l','cat todo.txt','ps','explain chmod','ss -tulpn'].map(c=>`<span>${c}</span>`).join('');
+$('chips').onclick=e=>{if(e.target.tagName==='SPAN'){inp.value=e.target.textContent;inp.focus()}};
+
+/* ---------- quiz ---------- */
+const Q=[
+["Which command lists listening ports on a modern system?",["netstat","ss","ifconfig","lsof -p"],1,"`ss` replaces the deprecated `netstat`."],
+["What does chmod 644 give?",["rwxr-xr-x","rw-r--r--","rw-------","r--r--r--"],1,"6=rw-, 4=r--, 4=r--."],
+["Which directory holds system configuration files?",["/var","/usr","/etc","/opt"],2,"/etc is configuration."],
+["How do you enable a service now AND at boot?",["systemctl start x","systemctl enable x","systemctl enable --now x","service x on"],2,"`systemctl enable --now` does both."],
+["Why `usermod -aG` instead of `-G`?",["Faster","-a appends; -G alone replaces groups","It's required for root","No difference"],1,"Without -a you drop existing groups."],
+["Which signal can NOT be caught or ignored?",["SIGTERM","SIGHUP","SIGKILL","SIGINT"],2,"SIGKILL (9) is enforced by the kernel."],
+["Which file stores password hashes?",["/etc/passwd","/etc/shadow","/etc/group","/etc/login.defs"],1,"/etc/shadow is root-readable only."],
+["Which command shows block devices with filesystems and UUIDs?",["fdisk -l","df -h","lsblk -f","du -sh"],2,"`lsblk -f`."],
+["Which directory has the sticky bit so users can't delete each other's files?",["/home","/tmp","/etc","/boot"],1,"/tmp has mode 1777."],
+["Quit vim WITHOUT saving:",[":wq",":q!","ZZ",":x"],1,":q! discards changes."],
+["Modern replacement for `ifconfig`?",["ip addr","ipconfig","ifup","netctl"],0,"`ip a` (iproute2)."],
+["Best way to mount a disk permanently?",["Edit /etc/fstab using the UUID","Add to ~/.bashrc","cron @reboot only","Nothing needed"],0,"Use /etc/fstab with the UUID, then test with `mount -a`."],
+["df -h says space is free but you can't create files. Likely cause?",["Bad cable","Out of inodes (df -i)","SELinux only","Swap full"],1,"Check `df -i`."],
+["Which is a free RHEL-compatible replacement for CentOS Linux?",["Slackware","AlmaLinux / Rocky","Gentoo","Mint"],1,"Also CentOS Stream."],
+["Which command follows logs live on a systemd system?",["cat","journalctl -f","less -n","dmesg -c"],1,"`journalctl -f`."],
+["Correct permissions for an SSH private key?",["777","644","600","755"],2,"600 (and ~/.ssh = 700)."],
+["`2>/dev/null` does what?",["Hides stdout","Hides stderr","Hides both","Writes to a file"],1,"File descriptor 2 = stderr."],
+["Which grows an LVM volume AND its filesystem?",["lvextend -r","pvcreate","mkfs -r","fdisk -g"],0,"`lvextend -r -L +10G`."],
+["PID of init/systemd is:",["0","1","2","100"],1,"PID 1."],
+["Cron expression for every 15 minutes?",["15 * * * *","*/15 * * * *","0/15 * *","* 15 * * *"],1,"*/15 in the minute field."],
+["Firewall front-end on Ubuntu?",["firewalld","ufw","pf","ipfw"],1,"ufw (RHEL uses firewalld)."],
+];
+let qi=0,score=0,qs=[];
+function startQuiz(){qs=[...Q].sort(()=>Math.random()-.5).slice(0,10);qi=0;score=0;showQ()}
+function showQ(){const b=$('qbox');delete b.dataset.lock;
+ if(qi>=qs.length){const best=Math.max(store.get('best',0),score);store.set('best',best);store.set('quizzes',store.get('quizzes',0)+1);
+  b.innerHTML=`<h2>${score>=8?'🏆':score>=5?'👍':'📚'} ${score} / ${qs.length}</h2><p>Best: ${best} / 10</p><button class="btn" onclick="startQuiz()">Play again</button>`;return}
+ const[q,o,a,w]=qs[qi];
+ b.innerHTML=`<div class="hint">Question ${qi+1} / ${qs.length}</div><div class="bar" style="margin:6px 0 14px"><i style="width:${qi/qs.length*100}%"></i></div><h3>${esc(q)}</h3>`+o.map((x,i)=>`<button class="opt" data-i="${i}">${esc(x)}</button>`).join('')+`<div id="why" class="hint"></div>`;
+ b.querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{if(b.dataset.lock)return;b.dataset.lock=1;const i=+btn.dataset.i;btn.classList.add(i===a?'ok':'bad');b.querySelectorAll('.opt')[a].classList.add('ok');if(i===a)score++;
+  $('why').innerHTML=(i===a?'✅ Correct. ':'❌ ')+esc(w).replace(/`([^`]+)`/g,'<code>$1</code>')+'<br><br><button class="btn" id="nx">Next →</button>';$('nx').onclick=()=>{qi++;showQ()}})}
+
+/* ---------- cheat sheet ---------- */
+const CH=[
+["Files","ls -lah","List all files with sizes"],["Files","find . -name '*.log'","Find files by name"],["Files","grep -rn 'text' .","Search text recursively"],["Files","tar -czvf a.tgz dir","Create archive"],["Files","tail -f file","Follow a file live"],
+["Permissions","chmod 755 f","rwxr-xr-x"],["Permissions","chown user:group f","Change owner"],["Permissions","stat -c '%A %a' f","Show permissions"],
+["Users","useradd -m -s /bin/bash u","Create user with home"],["Users","usermod -aG sudo u","Give sudo (Debian)"],["Users","passwd -l u","Lock account"],["Users","id","Show uid/groups"],
+["Process","ps aux --sort=-%mem | head","Top memory users"],["Process","kill -15 PID","Graceful stop"],["Process","kill -9 PID","Force kill"],["Process","nice -n 10 cmd","Run at low priority"],
+["Services","systemctl status x","State + logs"],["Services","systemctl enable --now x","Start now & at boot"],["Services","journalctl -u x -f","Follow service logs"],["Services","systemctl --failed","List failed units"],
+["Network","ip -br a","IP addresses"],["Network","ip route","Routes / gateway"],["Network","ss -tulpn","Listening ports"],["Network","dig +short example.com","DNS lookup"],["Network","curl -I https://example.com","HTTP headers"],["Network","ufw allow 22/tcp","Open port (Ubuntu)"],
+["Disk","lsblk -f","Disks + filesystems"],["Disk","df -hT","Space by filesystem"],["Disk","du -sh * | sort -h","Biggest dirs"],["Disk","mkfs.ext4 /dev/sdb1","Format (DESTROYS data)"],["Disk","mount -a","Test fstab"],["Disk","lvextend -r -L +5G /dev/vg/lv","Grow LVM + filesystem"],
+["Monitoring","free -h","Memory"],["Monitoring","uptime","Load average"],["Monitoring","dmesg -T | tail","Kernel messages"],["Monitoring","journalctl -p err -b","Errors since boot"],
+["Packages","sudo apt update && sudo apt upgrade -y","Update (Debian/Ubuntu)"],["Packages","sudo dnf upgrade","Update (RHEL family)"],["Packages","apt search x","Search packages"],
+["SSH","ssh-keygen -t ed25519","Create key"],["SSH","ssh-copy-id user@host","Install key"],["SSH","ssh -J bastion user@host","Jump host"],["SSH","scp f user@host:/tmp/","Copy file"],
+["Vim",":wq  /  :q!","Save+quit / discard"],["Vim",":%s/a/b/g","Replace all"],["Vim","dd / yy / p","Delete / copy / paste line"],
+["Scripting","set -euo pipefail","Safe bash"],["Scripting","crontab -e","Schedule a job"],["Scripting","awk '{print $1}' f","First column"],
+];
+function renderCheat(){const q=$('q').value.toLowerCase();$('ct').innerHTML='<tr><th>Category</th><th>Command</th><th>What it does</th></tr>'+CH.filter(r=>r.join(' ').toLowerCase().includes(q)).map(r=>`<tr><td class="tag">${r[0]}</td><td><code>${esc(r[1])}</code> <a href="#" onclick="cp(event,this)" title="copy">📋</a></td><td>${esc(r[2])}</td></tr>`).join('')}
+function cp(e,el){e.preventDefault();navigator.clipboard&&navigator.clipboard.writeText(el.previousElementSibling.textContent);el.textContent='✔';setTimeout(()=>el.textContent='📋',900)}
+$('q').oninput=renderCheat;
+
+/* ---------- progress ---------- */
+const MODS=["01 Getting Started","02 Filesystem","03 Users","04 Files","05 Vim","06 Permissions","07 Processes","08 Monitoring","09 Networking","10 Disks","11 SSH & Security","12 Shell Scripting"];
+function renderProg(){const m=store.get('mods',[]);const pct=Math.round(m.length/MODS.length*100);
+ $('pbox').innerHTML=`<h3>Module checklist — ${pct}%</h3><div class="bar"><i style="width:${pct}%"></i></div><div style="margin-top:12px">`+MODS.map((x,i)=>`<label style="display:block;padding:5px 0"><input type="checkbox" ${m.includes(i)?'checked':''} data-i="${i}"> ${x}</label>`).join('')+`</div><hr style="border-color:var(--line)"><p>🎯 Missions: <b>${done.length}/${MIS.length}</b> · 🧠 Quiz best: <b>${store.get('best',0)}/10</b> (${store.get('quizzes',0)} played)</p>`;
+ $('pbox').querySelectorAll('input').forEach(c=>c.onchange=()=>{let a=store.get('mods',[]);const i=+c.dataset.i;a=c.checked?[...new Set([...a,i])]:a.filter(x=>x!==i);store.set('mods',a);renderProg()})}
+
+/* ---------- boot ---------- */
+print('Welcome to the Linux Lab 🐧 — a safe simulated terminal.\nComplete the missions on the right. Type "help" to start.');
+updPs();renderM();renderCheat();startQuiz();inp.focus();
+</script>
+</body>
+</html>
